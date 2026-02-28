@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZONE - Ignite Your Focus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-orange: #ff9e00;
+            --neon-purple: #bc13fe;
+            --neon-teal: #00f3ff;
+            --dark-bg: #050505;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Neon Glow Effects */
+        .glow-text-orange { text-shadow: 0 0 10px var(--neon-orange), 0 0 20px var(--neon-orange); }
+        .glow-text-purple { text-shadow: 0 0 10px var(--neon-purple), 0 0 20px var(--neon-purple); }
+        .glow-text-teal { text-shadow: 0 0 10px var(--neon-teal), 0 0 20px var(--neon-teal); }
+        
+        .glow-box-orange { box-shadow: 0 0 15px rgba(255, 158, 0, 0.3); border: 1px solid rgba(255, 158, 0, 0.5); }
+        .glow-box-purple { box-shadow: 0 0 15px rgba(188, 19, 254, 0.3); border: 1px solid rgba(188, 19, 254, 0.5); }
+        .glow-box-teal { box-shadow: 0 0 15px rgba(0, 243, 255, 0.3); border: 1px solid rgba(0, 243, 255, 0.5); }
+
+        /* Glitch Effect */
+        .glitch-wrapper {
+            position: relative;
+        }
+        
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+        }
+        
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--neon-purple);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 var(--neon-teal);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(30px, 9999px, 10px, 0); }
+            5% { clip: rect(80px, 9999px, 90px, 0); }
+            10% { clip: rect(10px, 9999px, 40px, 0); }
+            15% { clip: rect(90px, 9999px, 20px, 0); }
+            20% { clip: rect(50px, 9999px, 60px, 0); }
+            100% { clip: rect(60px, 9999px, 30px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(10px, 9999px, 80px, 0); }
+            5% { clip: rect(40px, 9999px, 10px, 0); }
+            10% { clip: rect(80px, 9999px, 20px, 0); }
+            15% { clip: rect(20px, 9999px, 60px, 0); }
+            20% { clip: rect(60px, 9999px, 30px, 0); }
+            100% { clip: rect(30px, 9999px, 70px, 0); }
+        }
+
+        /* Card Tilt */
+        .tilt-card {
+            transition: transform 0.1s;
+            transform-style: preserve-3d;
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.3;
+        }
+
+        /* Background Grid */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-black">
+
+    <!-- Scanline Overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 cyber-grid -z-10"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 start-0 border-b border-white/10 bg-black/80 backdrop-blur-md">
+        <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+            <a href="#" class="flex items-center space-x-3 rtl:space-x-reverse group">
+                <span class="self-center text-3xl font-black whitespace-nowrap brand-font tracking-widest text-white group-hover:text-cyan-400 transition-colors">Z<span class="text-cyan-400 group-hover:text-white">O</span>NE</span>
+            </a>
+            <div class="flex md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse">
+                <button type="button" onclick="document.getElementById('waitlist').scrollIntoView({behavior: 'smooth'})" class="text-black bg-gradient-to-r from-cyan-400 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-cyan-300 font-bold rounded-sm text-sm px-6 py-2.5 text-center uppercase tracking-wider transition-all hover:scale-105 hover:shadow-[0_0_15px_rgba(6,182,212,0.6)]">
+                    Join Waitlist
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-1/4 left-10 w-64 h-64 bg-purple-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-10 w-64 h-64 bg-cyan-600 rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-orange-500 rounded-full mix-blend-screen filter blur-[120px] opacity-10"></div>
+
+        <div class="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+            <!-- Text Content -->
+            <div class="text-center md:text-left space-y-6 order-2 md:order-1">
+                <div class="inline-block px-3 py-1 border border-cyan-500/50 rounded-full bg-cyan-900/20 text-cyan-400 text-xs font-bold tracking-[0.2em] mb-4 animate-bounce">
+                    SYSTEM ONLINE // DUBAI SHIPPING SOON
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black leading-tight glitch-wrapper">
+                    <span class="glitch block" data-text="IGNITE">IGNITE</span>
+                    <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-purple-500">YOUR FOCUS</span>
+                </h1>
+                <p class="text-gray-400 text-lg md:text-xl max-w-lg mx-auto md:mx-0 font-light border-l-4 border-orange-500 pl-4">
+                    The ultimate electrolyte energy formula. Precision engineered in India for gamers, creators, and high-performers.
+                </p>
+                
+                <div class="flex flex-col md:flex-row gap-4 justify-center md:justify-start pt-4">
+                    <button onclick="document.getElementById('flavors').scrollIntoView({behavior: 'smooth'})" class="relative px-8 py-4 bg-transparent overflow-hidden rounded-none group border border-white/20 hover:border-cyan-400 transition-colors">
+                        <div class="absolute inset-0 w-0 bg-cyan-400 transition-all duration-[250ms] ease-out group-hover:w-full opacity-10"></div>
+                        <span class="relative text-white font-bold tracking-widest group-hover:text-cyan-300">EXPLORE FLAVORS</span>
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 mt-8">
+                    <div>
+                        <div class="text-2xl font-bold text-white">0<span class="text-orange-500">g</span></div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider">Sugar</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-white">150<span class="text-purple-500">mg</span></div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider">Caffeine</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-white">5<span class="text-cyan-500">+</span></div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wider">Electrolytes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Content (Simulated Product) -->
+            <div class="order-1 md:order-2 relative h-[500px] w-full flex items-center justify-center perspective-1000">
+                <!-- Central Product Representation -->
+                <div id="hero-product" class="relative w-64 h-[500px] bg-gradient-to-b from-gray-900 to-black border border-white/10 rounded-lg shadow-2xl transform rotate-y-12 hover:rotate-y-0 transition-all duration-700 flex flex-col items-center justify-between py-8 group cursor-pointer overflow-hidden">
+                    <!-- Top Cap -->
+                    <div class="w-full h-12 bg-black border-b border-white/10"></div>
+                    
+                    <!-- Body Content -->
+                    <div class="flex-1 flex flex-col items-center justify-center w-full relative">
+                        <!-- Neon Glow behind -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-cyan-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        
+                        <h2 class="text-6xl font-black brand-font text-white tracking-tighter transform -rotate-90 absolute whitespace-nowrap opacity-80">ZONE</h2>
+                        
+                        <!-- Lightning Icon -->
+                        <svg class="w-24 h-24 text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.8)] z-10" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+                        </svg>
+                    </div>
+
+                    <!-- Flavor Label -->
+                    <div class="text-center z-10">
+                        <div class="text-cyan-400 font-bold tracking-widest text-sm uppercase mb-1">Original</div>
+                        <div class="h-1 w-12 bg-cyan-400 mx-auto shadow-[0_0_10px_#22d3ee]"></div>
+                    </div>
+                    
+                    <!-- Bottom Cap -->
+                    <div class="w-full h-12 bg-black border-t border-white/10"></div>
+                    
+                    <!-- Decorative scanline on product -->
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-transparent h-[20%] w-full animate-[scan_3s_linear_infinite] pointer-events-none"></div>
+                </div>
+
+                <!-- Floating Elements -->
+                <div class="absolute top-10 right-10 w-20 h-20 border border-orange-500/30 rounded-full flex items-center justify-center animate-[spin_10s_linear_infinite]">
+                    <div class="w-16 h-16 border-t-2 border-orange-500 rounded-full"></div>
+                </div>
+                <div class="absolute bottom-20 left-10 text-[10px] font-mono text-purple-500/50">
+                    SYS.ROOT.01<br>
+                    LOAD: 98%<br>
+                    TEMP: NOMINAL
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flavors Section -->
+    <section id="flavors" class="py-24 relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">SELECT YOUR <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">LOADOUT</span></h2>
+                <div class="h-1 w-24 bg-gradient-to-r from-orange-500 to-purple-600 mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Flavor 1: Electric Citrus -->
+                <div class="tilt-card group relative h-[500px] bg-black border border-white/10 rounded-xl overflow-hidden hover:border-orange-500/50 transition-colors duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-b from-orange-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-orange-500 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+
+                    <div class="h-3/5 flex items-center justify-center relative">
+                        <!-- Decorative Circle -->
+                        <div class="absolute w-48 h-48 rounded-full border border-orange-500/20 animate-[spin_20s_linear_infinite]"></div>
+                        <div class="absolute w-40 h-40 rounded-full bg-orange-500/10 blur-xl"></div>
+                        
+                        <!-- Product Visual -->
+                        <div class="relative z-10 w-32 h-64 bg-gradient-to-b from-gray-800 to-black rounded-lg border border-white/5 shadow-2xl flex flex-col items-center justify-center transform group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-orange-500 drop-shadow-[0_0_10px_rgba(249,115,22,0.6)]" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                            <span class="absolute bottom-4 text-orange-500 font-bold text-xs tracking-widest rotate-90">ZONE</span>
+                        </div>
+                    </div>
+
+                    <div class="h-2/5 p-6 border-t border-white/5 bg-black/50 backdrop-blur-sm relative z-20">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-bold text-white group-hover:text-orange-400 transition-colors">ELECTRIC CITRUS</h3>
+                            <span class="text-xs font-mono text-gray-500">V.1.0</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">High-voltage lemon-lime burst. Sharp, crisp, and electrifying.</p>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-500 text-[10px] rounded">VITAMIN C</span>
+                            <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-500 text-[10px] rounded">ZESTY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flavor 2: Berry Boost -->
+                <div class="tilt-card group relative h-[500px] bg-black border border-white/10 rounded-xl overflow-hidden hover:border-purple-500/50 transition-colors duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-b from-purple-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+
+                    <div class="h-3/5 flex items-center justify-center relative">
+                        <div class="absolute w-48 h-48 rounded-full border border-purple-500/20 animate-[spin_20s_linear_infinite_reverse]"></div>
+                        <div class="absolute w-40 h-40 rounded-full bg-purple-500/10 blur-xl"></div>
+                        
+                        <div class="relative z-10 w-32 h-64 bg-gradient-to-b from-gray-800 to-black rounded-lg border border-white/5 shadow-2xl flex flex-col items-center justify-center transform group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-purple-500 drop-shadow-[0_0_10px_rgba(168,85,247,0.6)]" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                            <span class="absolute bottom-4 text-purple-500 font-bold text-xs tracking-widest rotate-90">ZONE</span>
+                        </div>
+                    </div>
+
+                    <div class="h-2/5 p-6 border-t border-white/5 bg-black/50 backdrop-blur-sm relative z-20">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-bold text-white group-hover:text-purple-400 transition-colors">BERRY BOOST</h3>
+                            <span class="text-xs font-mono text-gray-500">V.2.0</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Dark berry fusion. Rich antioxidants for sustained neural activity.</p>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-500 text-[10px] rounded">ANTIOXIDANTS</span>
+                            <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-500 text-[10px] rounded">RICH</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flavor 3: Cool Melon -->
+                <div class="tilt-card group relative h-[500px] bg-black border border-white/10 rounded-xl overflow-hidden hover:border-teal-500/50 transition-colors duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-b from-teal-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-teal-500 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+
+                    <div class="h-3/5 flex items-center justify-center relative">
+                        <div class="absolute w-48 h-48 rounded-full border border-teal-500/20 animate-[spin_20s_linear_infinite]"></div>
+                        <div class="absolute w-40 h-40 rounded-full bg-teal-500/10 blur-xl"></div>
+                        
+                        <div class="relative z-10 w-32 h-64 bg-gradient-to-b from-gray-800 to-black rounded-lg border border-white/5 shadow-2xl flex flex-col items-center justify-center transform group-hover:scale-110 transition-transform duration-500">
+                            <svg class="w-16 h-16 text-teal-400 drop-shadow-[0_0_10px_rgba(45,212,191,0.6)]" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                            <span class="absolute bottom-4 text-teal-400 font-bold text-xs tracking-widest rotate-90">ZONE</span>
+                        </div>
+                    </div>
+
+                    <div class="h-2/5 p-6 border-t border-white/5 bg-black/50 backdrop-blur-sm relative z-20">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-bold text-white group-hover:text-teal-400 transition-colors">COOL MELON</h3>
+                            <span class="text-xs font-mono text-gray-500">V.3.0</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-4">Hydrating melon matrix. Keeps your system cool under pressure.</p>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-500 text-[10px] rounded">HYDRATION</span>
+                            <span class="px-2 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-500 text-[10px] rounded">REFRESH</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="py-24 bg-black/50 border-y border-white/5 relative overflow-hidden">
+        <!-- Background decoration -->
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-cyan-900/10 to-transparent"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-col md:flex-row items-center gap-16">
+                <div class="md:w-1/2">
+                    <h2 class="text-4xl font-bold mb-6">WHY <span class="text-cyan-400">ZONE?</span></h2>
+                    <p class="text-gray-400 mb-8 text-lg">Standard energy drinks crash your system. ZONE stabilizes it. Formulated with precision electrolytes and nootropics to keep you in the flow state longer.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4 p-4 rounded bg-white/5 border border-white/5 hover:border-cyan-500/30 transition-colors">
+                            <div class="p-3 bg-cyan-500/10 rounded text-cyan-400">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white">Sustained Energy</h4>
+                                <p class="text-sm text-gray-400">No jitters. No crash. Just 6+ hours of smooth, focused energy.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 rounded bg-white/5 border border-white/5 hover:border-purple-500/30 transition-colors">
+                            <div class="p-3 bg-purple-500/10 rounded text-purple-400">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white">Cognitive Clarity</h4>
+                                <p class="text-sm text-gray-400">Enhanced with L-Theanine and B-Vitamins for mental sharpness.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 rounded bg-white/5 border border-white/5 hover:border-orange-500/30 transition-colors">
+                            <div class="p-3 bg-orange-500/10 rounded text-orange-400">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white">Rapid Hydration</h4>
+                                <p class="text-sm text-gray-400">Isotonic formula absorbs faster than water alone.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2 relative">
+                    <div class="relative w-full aspect-square max-w-md mx-auto">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-full blur-2xl opacity-20 animate-pulse"></div>
+                        <div class="relative bg-gray-900 border border-white/10 rounded-2xl p-8 h-full flex items-center justify-center overflow-hidden">
+                            <!-- Abstract Graphic Representation of Ingredients -->
+                            <div class="grid grid-cols-2 gap-4 w-full">
+                                <div class="h-32 bg-white/5 rounded border border-white/10 flex flex-col items-center justify-center hover:bg-cyan-500/20 transition-colors">
+                                    <span class="text-2xl font-bold text-cyan-400">Na+</span>
+                                    <span class="text-xs text-gray-500 uppercase">Sodium</span>
+                                </div>
+                                <div class="h-32 bg-white/5 rounded border border-white/10 flex flex-col items-center justify-center hover:bg-purple-500/20 transition-colors">
+                                    <span class="text-2xl font-bold text-purple-400">K+</span>
+                                    <span class="text-xs text-gray-500 uppercase">Potassium</span>
+                                </div>
+                                <div class="h-32 bg-white/5 rounded border border-white/10 flex flex-col items-center justify-center hover:bg-orange-500/20 transition-colors">
+                                    <span class="text-2xl font-bold text-orange-400">Mg</span>
+                                    <span class="text-xs text-gray-500 uppercase">Magnesium</span>
+                                </div>
+                                <div class="h-32 bg-white/5 rounded border border-white/10 flex flex-col items-center justify-center hover:bg-green-500/20 transition-colors">
+                                    <span class="text-2xl font-bold text-green-400">B12</span>
+                                    <span class="text-xs text-gray-500 uppercase">Vitamins</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waitlist Section -->
+    <section id="waitlist" class="py-24 relative">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="bg-black/80 border border-white/10 p-8 md:p-12 rounded-2xl relative overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+                <!-- Decorative corner accents -->
+                <div class="absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-cyan-500 rounded-tl-xl"></div>
+                <div class="absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-purple-500 rounded-br-xl"></div>
+
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-2">JOIN THE <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">PRIORITY LIST</span></h2>
+                    <p class="text-gray-400">Be the first to access ZONE when we drop in Dubai. Limited early-bird pricing available.</p>
+                </div>
+
+                <form id="signupForm" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-gray-500">Codename (Name)</label>
+                            <input type="text" required class="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-cyan-500 focus:shadow-[0_0_10px_rgba(6,182,212,0.3)] transition-all" placeholder="Enter your name">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-gray-500">Comms Link (Email)</label>
+                            <input type="email" required class="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-purple-500 focus:shadow-[0_0_10px_rgba(168,85,247,0.3)] transition-all" placeholder="Enter your email">
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="text-xs uppercase tracking-widest text-gray-500">Preferred Loadout (Flavor)</label>
+                        <div class="grid grid-cols-3 gap-4">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="flavor" class="peer sr-only" checked>
+                                <div class="p-3 text-center border border-white/10 rounded bg-white/5 text-gray-400 peer-checked:bg-orange-500/20 peer-checked:border-orange-500 peer-checked:text-orange-400 transition-all hover:bg-white/10">
+                                    Citrus
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="flavor" class="peer sr-only">
+                                <div class="p-3 text-center border border-white/10 rounded bg-white/5 text-gray-400 peer-checked:bg-purple-500/20 peer-checked:border-purple-500 peer-checked:text-purple-400 transition-all hover:bg-white/10">
+                                    Berry
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="flavor" class="peer sr-only">
+                                <div class="p-3 text-center border border-white/10 rounded bg-white/5 text-gray-400 peer-checked:bg-teal-500/20 peer-checked:border-teal-500 peer-checked:text-teal-400 transition-all hover:bg-white/10">
+                                    Melon
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-gradient-to-r from-cyan-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-white font-bold tracking-widest uppercase rounded shadow-[0_0_20px_rgba(6,182,212,0.4)] hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] transition-all transform hover:-translate-y-1">
+                        Initialize Access Request
+                    </button>
+                </form>
+
+                <!-- Success Message (Hidden by default) -->
+                <div id="successMessage" class="hidden absolute inset-0 bg-black/95 flex-col items-center justify-center z-20 text-center p-8">
+                    <div class="w-20 h-20 rounded-full border-2 border-green-500 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(34,197,94,0.5)]">
+                        <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">ACCESS GRANTED</h3>
+                    <p class="text-gray-400">You are now on the list. Prepare for launch.</p>
+                    <button onclick="resetForm()" class="mt-6 text-sm text-cyan-500 hover:text-cyan-400 underline">Back to form</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-black py-12">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left">
+                    <h2 class="text-2xl font-black brand-font tracking-widest text-white">ZONE</h2>
+                    <p class="text-xs text-gray-500 mt-1">IGNITE YOUR FOCUS</p>
+                </div>
+                
+                <div class="flex gap-6 text-sm text-gray-400">
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 bg-orange-500 rounded-full"></span> Made in India</span>
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Shipping to Dubai</span>
+                </div>
+
+                <div class="text-xs text-gray-600 font-mono">
+                    &copy; 2024 ZONE ENERGY. ALL RIGHTS RESERVED.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Register GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Animations
+        gsap.from("h1", {
+            duration: 1.5,
+            y: 50,
+            opacity: 0,
+            ease: "power4.out",
+            delay: 0.2
+        });
+
+        gsap.from("#hero-product", {
+            duration: 1.5,
+            x: 50,
+            opacity: 0,
+            rotationY: 45,
+            ease: "power4.out",
+            delay: 0.5
+        });
+
+        // Flavor Cards Animation
+        gsap.utils.toArray('.tilt-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                y: 100,
+                opacity: 0,
+                duration: 0.8,
+                delay: i * 0.2,
+                ease: "back.out(1.7)"
+            });
+        });
+
+        // 3D Tilt Effect for Cards
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max rotation deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+            });
+        });
+
+        // Form Handling
+        const form = document.getElementById('signupForm');
+        const successMsg = document.getElementById('successMessage');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Simulate API call
+            const btn = form.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "PROCESSING...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                successMsg.classList.remove('hidden');
+                successMsg.classList.add('flex');
+                btn.innerText = originalText;
+                btn.disabled = false;
+                form.reset();
+            }, 1500);
+        });
+
+        function resetForm() {
+            successMsg.classList.add('hidden');
+            successMsg.classList.remove('flex');
+        }
+
+        // Mouse Parallax for Hero
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+
+            gsap.to('#hero-product', {
+                rotationY: mouseX * 20,
+                rotationX: -mouseY * 20,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+
+    </script>
+</body>
+</html>
